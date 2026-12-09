@@ -1,0 +1,12 @@
+{
+  "usuario": {
+    "nome": "Usuario Performance",
+    "prefixoEmail": "perf",
+    "dominioEmail": "teste.com",
+    "senha": "perf12345"
+  },
+  "compra": {
+    "quantidade": 1,
+    "formasPagamento": ["pix", "cartao_credito", "cartao_debito", "boleto"]
+  }
+}
