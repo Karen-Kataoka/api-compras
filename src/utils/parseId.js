@@ -1,0 +1,10 @@
+const AppError = require('./AppError');
+
+/** Converte um parâmetro de rota em id inteiro positivo ou lança 400. */
+module.exports = function parseId(value, name = 'id') {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(`${name} deve ser um inteiro positivo`, 400);
+  }
+  return id;
+};

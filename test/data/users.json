@@ -1,0 +1,27 @@
+{
+  "register": {
+    "valid": {
+      "name": "Usuario Automacao",
+      "emailPrefix": "automacao",
+      "password": "abc123"
+    },
+    "invalid": {
+      "name": "X",
+      "email": "email-invalido",
+      "password": "1"
+    },
+    "duplicated": {
+      "name": "Cadastro Duplicado",
+      "email": "ana@teste.com",
+      "password": "qualquer123"
+    }
+  },
+  "login": {
+    "missingFields": {},
+    "wrongPassword": {
+      "email": "ana@teste.com",
+      "password": "senha-incorreta"
+    }
+  },
+  "invalidToken": "token-invalido"
+}

@@ -1,0 +1,15 @@
+{
+  "require": ["test/setup.js"],
+  "timeout": 15000,
+  "reporter": "mochawesome",
+  "reporter-option": [
+    "reportDir=reports/mochawesome",
+    "reportFilename=relatorio-testes-api",
+    "reportTitle=API de Compras - Testes de JSON Schema",
+    "reportPageTitle=API de Compras - Testes",
+    "charts=true",
+    "inline=true",
+    "code=true",
+    "quiet=true"
+  ]
+}

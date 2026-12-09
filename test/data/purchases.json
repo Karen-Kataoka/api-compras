@@ -1,0 +1,22 @@
+{
+  "create": {
+    "valid": {
+      "items": [{ "productId": 1, "quantity": 1 }],
+      "paymentMethod": "pix"
+    },
+    "invalid": {
+      "items": [],
+      "paymentMethod": "dinheiro"
+    },
+    "nonExistentProduct": {
+      "items": [{ "productId": 99999, "quantity": 1 }],
+      "paymentMethod": "pix"
+    },
+    "outOfStock": {
+      "items": [{ "productId": 8, "quantity": 1 }],
+      "paymentMethod": "pix"
+    }
+  },
+  "invalidId": "abc",
+  "nonExistentId": 99999
+}
