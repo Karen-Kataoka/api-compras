@@ -29,10 +29,10 @@ jobs:
     steps:
       # 1) Clona o projeto
       - name: Clonar o projeto
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar o Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -68,7 +68,7 @@ jobs:
 
       - name: Publicar relatório Mochawesome
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: relatorio-testes-api
           path: reports/mochawesome/
@@ -76,7 +76,7 @@ jobs:
 
       - name: Publicar log da API
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: log-da-api
           path: |
