@@ -262,6 +262,22 @@ Os casos seguem os IDs `CT01`…`CT25` da verificação de JSON Schema. O `CT02`
 
 > Os testes de cadastro e compra criam dados na API em execução (um usuário com e-mail único e uma compra de 1× produto 1 a cada rodada). Reiniciar a API volta tudo ao estado inicial.
 
+## Integração contínua (GitHub Actions)
+
+A pipeline [`.github/workflows/testes-api.yml`](.github/workflows/testes-api.yml) roda sempre que um pull request é aberto para a `main` e a cada novo push nesse PR. Os passos são:
+
+1. Clona o projeto.
+2. Instala as dependências (`npm ci`).
+3. Inicia a API em segundo plano (`npm start`).
+4. Consulta `GET /health` a cada 1 segundo, por até 60 tentativas, até a API responder.
+5. Executa os testes (`npm test`).
+
+Se algum teste falhar, a pipeline falha. A `main` tem uma regra de proteção que exige o check **Testes da API** aprovado, então o merge fica bloqueado até os testes passarem.
+
+O relatório Mochawesome e o log da API ficam disponíveis como *artifacts* na página da execução.
+
+**Secrets necessários** (Settings › Secrets and variables › Actions): `TEST_USER_EMAIL` e `TEST_USER_PASSWORD`. `BASE_URL` e `SWAGGER_PATH` ficam no próprio workflow.
+
 ## Notas finais
 
 - Os dados ficam apenas em memória: reiniciar a API desfaz cadastros e compras feitos durante a execução.

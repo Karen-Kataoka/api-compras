@@ -1,4 +1,7 @@
 node_modules/
 logs/
 .env
-reports/mochawesome/
+
+# Relatórios gerados (não versionar)
+reports/
+relatórios/
