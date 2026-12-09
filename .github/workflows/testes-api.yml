@@ -1,0 +1,85 @@
+name: Testes automatizados da API
+
+# Roda em todo pull request aberto para a main e a cada novo push no PR.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-api-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      BASE_URL: http://localhost:3000
+      SWAGGER_PATH: resources/swagger.json
+      # Dados sensíveis vêm dos secrets do repositório (Settings > Secrets and variables > Actions).
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+    steps:
+      # 1) Clona o projeto
+      - name: Clonar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # 2) Instala as dependências
+      - name: Instalar dependências
+        run: npm ci
+
+      # 3) Inicia a API em segundo plano
+      - name: Iniciar a API
+        run: |
+          nohup npm start > api.log 2>&1 &
+          echo $! > api.pid
+
+      # 4) Confere a cada 1 segundo se a API está de pé, via /health
+      - name: Aguardar a API ficar de pé (/health)
+        run: |
+          for tentativa in $(seq 1 60); do
+            if curl --silent --fail "$BASE_URL/health" > /dev/null; then
+              echo "API de pé após $tentativa tentativa(s)."
+              exit 0
+            fi
+            echo "Tentativa $tentativa: API ainda não respondeu. Nova consulta em 1s..."
+            sleep 1
+          done
+          echo "::error::A API não respondeu em $BASE_URL/health após 60 tentativas."
+          cat api.log
+          exit 1
+
+      # 5) Executa os testes. Se algum falhar, o passo e a pipeline falham.
+      - name: Executar os testes
+        run: npm test
+
+      - name: Publicar relatório Mochawesome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-api
+          path: reports/mochawesome/
+          if-no-files-found: ignore
+
+      - name: Publicar log da API
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-da-api
+          path: |
+            api.log
+            logs/
+          if-no-files-found: ignore
