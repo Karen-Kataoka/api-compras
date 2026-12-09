@@ -262,6 +262,38 @@ Os casos seguem os IDs `CT01`…`CT25` da verificação de JSON Schema. O `CT02`
 
 > Os testes de cadastro e compra criam dados na API em execução (um usuário com e-mail único e uma compra de 1× produto 1 a cada rodada). Reiniciar a API volta tudo ao estado inicial.
 
+## Testes de performance (K6)
+
+Scripts em [`k6/`](k6/) avaliam o fluxo principal (respostas 2XX) das 9 operações da API: `GET /health`, `POST /users/register`, `POST /users/login`, `GET /users/me`, `GET /products`, `GET /products/:id`, `POST /purchases`, `GET /purchases` e `GET /purchases/:id`.
+
+**Carga:** 50 usuários virtuais simultâneos, ramp-up de 5 s e mais 30 s de carga sustentada. Cada iteração de cada VU percorre o fluxo inteiro de um cliente: cadastro, login, consulta de produtos e compra, seguido de 1 s de pausa.
+
+**Threshold:** `p(95) < 200 ms` no geral e em cada operação (tag `operacao`). Também valem: falhas HTTP < 1% e checks > 99%.
+
+### Como rodar
+
+1. Instale o [K6](https://grafana.com/docs/k6/latest/set-up/install-k6/).
+2. Suba a API: `npm.cmd start`. Para ter o estoque cheio, reinicie a API antes de cada rodada.
+3. Em outro terminal, rode `npm.cmd run test:perf`.
+
+Os parâmetros podem ser trocados por variável, por exemplo `k6 run -e VUS=10 -e DURACAO=1m k6/fluxo-principal.test.js`. Disponíveis: `BASE_URL`, `VUS`, `RAMP_UP`, `DURACAO`, `P95_MAXIMO_MS` e `PASTA_RELATORIO`.
+
+**Relatório HTML:** `reports/k6/relatorio-performance.html`, com o p(95) de cada operação comparado ao limite. Na mesma pasta fica `resumo.json`, com os dados brutos do K6.
+
+### Estrutura
+
+```
+k6/
+├── fluxo-principal.test.js  # Script: setup (checa /health), fluxo do VU e handleSummary
+├── config.js                # VUs, ramp-up, duração, thresholds e lista de operações
+├── data/massa.json          # Dados de teste (usuário, compra, formas de pagamento)
+└── helpers/
+    ├── http.js              # requisicao(): envia, marca a tag "operacao" e faz o check de status
+    ├── api.js               # Uma função por operação + cadastrarELogar()
+    ├── dados.js             # novoUsuario(), produtoComEstoque(), novaCompra()
+    └── relatorio.js         # Gera o relatório HTML e o resumo no terminal
+```
+
 ## Integração contínua (GitHub Actions)
 
 A pipeline [`.github/workflows/testes-api.yml`](.github/workflows/testes-api.yml) roda sempre que um pull request é aberto para a `main` e a cada novo push nesse PR. Os passos são:

@@ -11,7 +11,8 @@
     "test:users": "mocha \"test/users/**/*.test.js\"",
     "test:products": "mocha \"test/products/**/*.test.js\"",
     "test:purchases": "mocha \"test/purchases/**/*.test.js\"",
-    "test:spec": "mocha \"test/**/*.test.js\" --reporter spec"
+    "test:spec": "mocha \"test/**/*.test.js\" --reporter spec",
+    "test:perf": "node -e \"require('fs').mkdirSync('reports/k6',{recursive:true})\" && k6 run k6/fluxo-principal.test.js"
   },
   "keywords": [
     "express",
